@@ -9,25 +9,31 @@ SampleCaseControl(
   EPV = 20,
   control_ratio = 1,
   scenarios = FALSE,
-  language = "en"
+  language = "en",
+  EPP = NULL
 )
 }
 \arguments{
 \item{k}{Number of predictor coefficients, excluding the intercept}
 
-\item{EPV}{Chosen events-per-predictor-parameter target. Default is 20,
+\item{EPV}{Compatibility name for the same target. If both EPP and EPV
+are supplied, they must agree. Default is 20,
 an operational planning criterion, not a universal threshold}
 
 \item{control_ratio}{Number of controls per case (typically 1, 2, 3 or 4)}
 
 \item{scenarios}{Logical. If TRUE, calculates sample sizes for multiple
-EPV values (10, 20, 30, 40, 50)}
+EPP values (10, 20, 30, 40, 50)}
 
 \item{language}{Language for messages: 'en' (English) or 'es' (Spanish). Default is 'en'}
+
+\item{EPP}{Preferred events-per-predictor-parameter target. If omitted,
+uses EPV or the default of 20.}
 }
 \value{
 List or data.frame with results. For single calculations,
-n_parameters is k; n_variables is retained as a compatibility alias
+n_parameters is k; target_EPP is the selected target. n_variables and
+target_EPV are compatibility aliases. Scenario tables contain EPP and EPV.
 }
 \description{
 Plans an expected event-count target for case-control studies using an
@@ -35,15 +41,17 @@ events-per-predictor-parameter heuristic. Events are cases. The calculator
 does not fit the logistic regression model.
 }
 \details{
-The conventional abbreviation EPV is retained, but its denominator is the
-number of predictor coefficients, excluding the intercept. A categorical
+EPP means events per predictor parameter. Its denominator is the number
+of predictor coefficients, excluding the intercept. EPV is retained as a
+compatibility argument and result field; VerifyEPV() is an alias of
+VerifyEPP(). A categorical
 predictor with c levels contributes c-1 coefficients when indicator coded.
 A single linear or prespecified transformed continuous term contributes one;
 polynomial, spline basis and interaction terms contribute their respective
 coefficients. Users specify k from the planned model matrix; the calculator
-does not construct the matrix. Use the same counting convention in VerifyEPV().
+does not construct the matrix. Use the same counting convention in VerifyEPP().
 
-EPV=20 is the default planning choice, not a universal adequacy threshold.
+EPP=20 is the default planning choice, not a universal adequacy threshold.
 The output satisfies an expected event-count criterion; no model is fitted
 and stability, precision, confidence-interval coverage and model assumptions
 are not assessed. The formulas do not adjust for overdispersion, clustering,
@@ -54,14 +62,14 @@ is planned, an anticipated exclusion proportion m may be allowed for using
 ceiling(n/(1-m)), assuming the event proportion among analyzable participants
 matches the planning input. Account jointly for missingness and other losses
 without double counting. This inflation does not correct selection bias or
-quantify the information retained by multiple imputation. VerifyEPV() uses
+quantify the information retained by multiple imputation. VerifyEPP() uses
 events in the analytical sample and its predictor-parameter count.
 
 Specify probabilities on a 0-1 scale, for example 0.75 for 75 percent.
 Use comparable populations and outcome definitions; cumulative incidence
 and observed survival event proportions must match the observation horizon.
 Without reliable estimates, document plausible values and repeat calls across
-that range. scenarios=TRUE varies EPV, not the outcome frequency.
+that range. scenarios=TRUE varies EPP, not the outcome frequency.
 
 Model-specific assumptions still require separate assessment, including
 proportional hazards and censoring assumptions for Cox analyses. Recruitment
@@ -69,16 +77,16 @@ feasibility should be evaluated separately from statistical adequacy.
 }
 \examples{
 # Case-control study with 1:2 ratio (2 controls per case)
-SampleCaseControl(k = 12, EPV = 20, control_ratio = 2)
+SampleCaseControl(k = 12, EPP = 20, control_ratio = 2)
 
 # Spanish version
-SampleCaseControl(k = 12, EPV = 20, control_ratio = 2, language = 'es')
+SampleCaseControl(k = 12, EPP = 20, control_ratio = 2, language = 'es')
 
 # View multiple scenarios
 SampleCaseControl(k = 12, control_ratio = 2, scenarios = TRUE)
 
 # Age, binary sex and four-level education require five coefficients.
-SampleCaseControl(k = 5, EPV = 20, control_ratio = 2)
+SampleCaseControl(k = 5, EPP = 20, control_ratio = 2)
 }
 \references{
 van Smeden M, et al. (2016). No rationale for 1 variable per 10 events
